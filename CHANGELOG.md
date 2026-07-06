@@ -6,3 +6,4 @@
 - `TokenMeter` write path that derives total tokens and cost from configurable per-model pricing.
 - `HasTokenUsage` owner trait with usage and cost helpers.
 - Owner-scoped read API: ledger index, single row, and an aggregated summary.
+- Swappable response formatter, before/after middleware hooks, and a `TokenUsageRecorded` event for host customization.

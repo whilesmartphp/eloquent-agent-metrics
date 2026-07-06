@@ -6,16 +6,21 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Whilesmart\AgentMetrics\Enums\HookAction;
 use Whilesmart\AgentMetrics\Http\Resources\TokenUsageResource;
 use Whilesmart\AgentMetrics\Models\TokenUsage;
+use Whilesmart\AgentMetrics\Traits\ApiResponse;
+use Whilesmart\AgentMetrics\Traits\HasMiddlewareHooks;
 use Whilesmart\OwnerAccess\Concerns\AuthorizesOwnerController;
 
 class TokenUsageController extends Controller
 {
-    use AuthorizesOwnerController;
+    use ApiResponse, AuthorizesOwnerController, HasMiddlewareHooks;
 
     public function index(Request $request): JsonResponse
     {
+        $request = $this->runBeforeHooks($request, HookAction::INDEX);
+
         $query = $this->applyFilters(
             $this->scopeAccessibleOwners(TokenUsage::query(), $request->user()),
             $request,
@@ -24,24 +29,30 @@ class TokenUsageController extends Controller
         $usages = $query->orderByDesc('created_at')
             ->paginate((int) $request->input('per_page', 25));
 
-        return response()->json([
-            'success' => true,
-            'data' => TokenUsageResource::collection($usages)->response()->getData(true),
-        ]);
+        $response = $this->success(
+            TokenUsageResource::collection($usages)->response()->getData(true),
+        );
+
+        return $this->runAfterHooks($request, $response, HookAction::INDEX);
     }
 
     public function show(TokenUsage $tokenUsage, Request $request): JsonResponse
     {
+        $request = $this->runBeforeHooks($request, HookAction::SHOW);
+
         $this->authorizeAccessTo($tokenUsage, $request->user());
 
-        return response()->json([
-            'success' => true,
-            'data' => new TokenUsageResource($tokenUsage),
-        ]);
+        $response = $this->success(
+            (new TokenUsageResource($tokenUsage))->resolve($request),
+        );
+
+        return $this->runAfterHooks($request, $response, HookAction::SHOW);
     }
 
     public function summary(Request $request): JsonResponse
     {
+        $request = $this->runBeforeHooks($request, HookAction::SUMMARY);
+
         $query = $this->applyFilters(
             $this->scopeAccessibleOwners(TokenUsage::query(), $request->user()),
             $request,
@@ -65,15 +76,14 @@ class TokenUsageController extends Controller
             ->groupBy('model')
             ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'currency' => config('token-usage.currency', 'USD'),
-                'totals' => $totals,
-                'by_operation' => $byOperation,
-                'by_model' => $byModel,
-            ],
+        $response = $this->success([
+            'currency' => config('token-usage.currency', 'USD'),
+            'totals' => $totals,
+            'by_operation' => $byOperation,
+            'by_model' => $byModel,
         ]);
+
+        return $this->runAfterHooks($request, $response, HookAction::SUMMARY);
     }
 
     private function applyFilters(Builder $query, Request $request): Builder

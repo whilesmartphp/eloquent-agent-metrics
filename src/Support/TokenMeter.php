@@ -3,6 +3,7 @@
 namespace Whilesmart\AgentMetrics\Support;
 
 use Illuminate\Database\Eloquent\Model;
+use Whilesmart\AgentMetrics\Events\TokenUsageRecorded;
 use Whilesmart\AgentMetrics\Models\TokenUsage;
 
 /**
@@ -47,7 +48,11 @@ class TokenMeter
             $attributes['subject_id'] = $subject->getKey();
         }
 
-        return TokenUsage::create($attributes);
+        $usage = TokenUsage::create($attributes);
+
+        TokenUsageRecorded::dispatch($usage);
+
+        return $usage;
     }
 
     /**

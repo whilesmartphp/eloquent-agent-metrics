@@ -4,6 +4,8 @@ namespace Whilesmart\AgentMetrics;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Whilesmart\AgentMetrics\Interfaces\ResponseFormatterInterface;
+use Whilesmart\AgentMetrics\ResponseFormatters\DefaultResponseFormatter;
 use Whilesmart\AgentMetrics\Support\TokenMeter;
 
 class AgentMetricsServiceProvider extends ServiceProvider
@@ -13,6 +15,12 @@ class AgentMetricsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/token-usage.php', 'token-usage');
 
         $this->app->singleton(TokenMeter::class);
+
+        $this->app->bind(ResponseFormatterInterface::class, function () {
+            $formatter = config('token-usage.response_formatter', DefaultResponseFormatter::class);
+
+            return new $formatter;
+        });
     }
 
     public function boot(): void

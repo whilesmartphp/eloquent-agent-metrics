@@ -1,5 +1,7 @@
 <?php
 
+use Whilesmart\AgentMetrics\ResponseFormatters\DefaultResponseFormatter;
+
 return [
     'register_routes' => env('TOKEN_USAGE_REGISTER_ROUTES', true),
     'route_prefix' => env('TOKEN_USAGE_ROUTE_PREFIX', 'api'),
@@ -10,6 +12,16 @@ return [
     // integer number of micro-units (1e-6 of one currency unit) to avoid
     // floating-point drift.
     'currency' => env('TOKEN_USAGE_CURRENCY', 'USD'),
+
+    // Swap the API response envelope by pointing this at your own class that
+    // implements Whilesmart\AgentMetrics\Interfaces\ResponseFormatterInterface.
+    'response_formatter' => DefaultResponseFormatter::class,
+
+    // Classes implementing Whilesmart\AgentMetrics\Interfaces\MiddlewareHookInterface,
+    // run before and after each read action to mutate the request or response.
+    'middleware_hooks' => [
+        // \App\Http\AgentMetrics\UsageHook::class,
+    ],
 
     /*
     |--------------------------------------------------------------------------

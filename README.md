@@ -62,3 +62,25 @@ Read endpoints, scoped to the owners the authenticated user may access (via `whi
 - `GET /api/token-usage/summary` aggregated totals plus breakdowns by operation and model.
 
 Set `TOKEN_USAGE_REGISTER_ROUTES=false` to register your own routes instead.
+
+## Customization
+
+Three seams let a host adapt the package without forking it.
+
+**Response formatter.** Point `response_formatter` at your own class implementing `Whilesmart\AgentMetrics\Interfaces\ResponseFormatterInterface` to change the API envelope:
+
+```php
+// config/token-usage.php
+'response_formatter' => \App\Http\AgentMetrics\MyFormatter::class,
+```
+
+**Middleware hooks.** Register classes implementing `Whilesmart\AgentMetrics\Interfaces\MiddlewareHookInterface`; each runs `before` (may return a replacement `Request`) and `after` (returns the `JsonResponse`) around every read action, keyed by a `HookAction` (`index`, `show`, `summary`):
+
+```php
+// config/token-usage.php
+'middleware_hooks' => [
+    \App\Http\AgentMetrics\UsageHook::class,
+],
+```
+
+**Events.** `Whilesmart\AgentMetrics\Events\TokenUsageRecorded` fires after every recorded row, so you can enforce quotas or fan out to your own analytics from a listener.
