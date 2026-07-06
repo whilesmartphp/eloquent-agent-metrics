@@ -1,0 +1,8 @@
+# Changelog
+
+## [1.0.0] - 2026-07-06
+
+- Polymorphic, cost-aware token-usage ledger with an owner and an optional subject.
+- `TokenMeter` write path that derives total tokens and cost from configurable per-model pricing.
+- `HasTokenUsage` owner trait with usage and cost helpers.
+- Owner-scoped read API: ledger index, single row, and an aggregated summary.
