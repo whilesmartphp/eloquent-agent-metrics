@@ -2,7 +2,7 @@
     "name": "whilesmart/eloquent-agent-metrics",
     "description": "Metrics for AI agent runs in Laravel, starting with a polymorphic, cost-aware LLM token-usage ledger.",
     "type": "library",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
     "authors": [
         { "name": "Whilesmart Team" }
@@ -17,6 +17,9 @@
         "laravel/pint": "^1.22",
         "fakerphp/faker": "^1.24"
     },
+    "suggest": {
+        "whilesmart/eloquent-agents": "Records harness token usage automatically when installed"
+    },
     "config": {
         "platform": {
             "php": "8.2"
@@ -30,7 +33,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Whilesmart\\Agents\\": "tests/Support/Agents/"
         }
     },
     "extra": {
