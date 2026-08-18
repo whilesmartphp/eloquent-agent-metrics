@@ -7,6 +7,7 @@ return [
     'route_prefix' => env('TOKEN_USAGE_ROUTE_PREFIX', 'api'),
     'route_middleware' => ['api', 'auth:sanctum'],
     'token_usage_table' => env('TOKEN_USAGE_TABLE', 'token_usages'),
+    'record_agent_runs' => true,
 
     // Currency the derived cost is denominated in. Cost is stored as an
     // integer number of micro-units (1e-6 of one currency unit) to avoid

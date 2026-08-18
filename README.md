@@ -4,6 +4,10 @@ Metrics for AI agent runs in Laravel. Its first metric is a polymorphic, cost-aw
 
 Built to be reused across projects: the ledger is provider-neutral and stores plain `provider`/`model` strings, so it works with any LLM stack (Prism, a raw SDK, anything) that can hand you prompt and completion token counts.
 
+When `whilesmart/eloquent-agents` is installed, completed harness runs are
+recorded automatically. Set `record_agent_runs` to `false` to disable the
+integration.
+
 ## Install
 
 ```bash

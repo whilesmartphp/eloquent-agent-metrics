@@ -2,11 +2,14 @@
 
 namespace Whilesmart\AgentMetrics;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Whilesmart\AgentMetrics\Interfaces\ResponseFormatterInterface;
+use Whilesmart\AgentMetrics\Listeners\RecordAgentRunUsage;
 use Whilesmart\AgentMetrics\ResponseFormatters\DefaultResponseFormatter;
 use Whilesmart\AgentMetrics\Support\TokenMeter;
+use Whilesmart\Agents\Events\AgentRunCompleted;
 
 class AgentMetricsServiceProvider extends ServiceProvider
 {
@@ -39,6 +42,16 @@ class AgentMetricsServiceProvider extends ServiceProvider
             Route::middleware(config('token-usage.route_middleware', ['api', 'auth:sanctum']))
                 ->prefix(config('token-usage.route_prefix', 'api'))
                 ->group(__DIR__.'/../routes/api.php');
+        }
+
+        if (
+            config('token-usage.record_agent_runs', true)
+            && class_exists(AgentRunCompleted::class)
+        ) {
+            Event::listen(
+                AgentRunCompleted::class,
+                RecordAgentRunUsage::class,
+            );
         }
     }
 }
